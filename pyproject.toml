@@ -24,10 +24,14 @@ dependencies = [
     "rich>=13.7",
     "tree-sitter>=0.23",
     "tree-sitter-python>=0.23",
+    # ruff and pytest are runtime dependencies, not just dev tools: DevAgent's own
+    # static-analysis and test-runner tools shell out to them as subprocesses.
+    "ruff>=0.6",
+    "pytest>=8.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6", "pylint>=3.2"]
+dev = ["pylint>=3.2"]
 demo = ["streamlit>=1.37"]
 
 [project.scripts]
@@ -42,6 +46,9 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# UP042: `class X(str, Enum)` is kept intentionally over `enum.StrEnum` for
+# maximally compatible JSON/pydantic serialization across the model layer.
+ignore = ["UP042"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
