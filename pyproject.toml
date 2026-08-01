@@ -43,9 +43,9 @@ packages = ["src/devagent"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-# tests/fixtures/buggy_sample.py seeds real lint violations on purpose, as
-# input for test_static_analysis.py -- it is fixture data, not maintained code.
-extend-exclude = ["tests/fixtures"]
+# tests/fixtures/buggy_sample.py and examples/demo_pr_bug.py seed real lint
+# violations on purpose -- fixture/demo data, not maintained code.
+extend-exclude = ["tests/fixtures", "examples/demo_pr_bug.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
