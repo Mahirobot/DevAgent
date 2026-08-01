@@ -92,20 +92,27 @@ def run_agent(provider: LLMProvider, user_content: str) -> Report:
     raise RuntimeError(f"agent did not produce a valid report within {MAX_STEPS} steps")
 
 
-def review_file(provider: LLMProvider, path: str) -> Report:
+_PYLINT_HINT = " When calling `run_static_analysis`, set `use_pylint` to true."
+
+
+def review_file(provider: LLMProvider, path: str, use_pylint: bool = False) -> Report:
     """Review a single Python file on disk."""
     source = Path(path).read_text(encoding="utf-8")
     user_content = (
-        f"Review the Python file at `{path}`. {_INJECTION_WARNING}\n\n"
+        f"Review the Python file at `{path}`. {_INJECTION_WARNING}"
+        f"{_PYLINT_HINT if use_pylint else ''}\n\n"
         f"File: {path}\n```python\n{source}\n```"
     )
     return run_agent(provider, user_content)
 
 
-def review_diff(provider: LLMProvider, diff_text: str, diff_path: str = "<diff>") -> Report:
+def review_diff(
+    provider: LLMProvider, diff_text: str, diff_path: str = "<diff>", use_pylint: bool = False
+) -> Report:
     """Review a unified Git diff."""
     user_content = (
-        f"Review the following Git diff ({diff_path}). {_INJECTION_WARNING}\n\n"
+        f"Review the following Git diff ({diff_path}). {_INJECTION_WARNING}"
+        f"{_PYLINT_HINT if use_pylint else ''}\n\n"
         f"```diff\n{diff_text}\n```"
     )
     return run_agent(provider, user_content)

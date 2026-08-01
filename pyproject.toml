@@ -50,5 +50,10 @@ select = ["E", "F", "I", "UP", "B"]
 # maximally compatible JSON/pydantic serialization across the model layer.
 ignore = ["UP042"]
 
+[tool.ruff.lint.flake8-bugbear]
+# typer.Argument(...)/typer.Option(...) as parameter defaults is the required
+# Typer pattern, not the mutable-default footgun B008 normally flags.
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
