@@ -70,9 +70,11 @@ def _parse_with_tree_sitter(source: str) -> list[CodeSymbol]:
                 name_node = child.child_by_field_name("name")
                 params_node = child.child_by_field_name("parameters")
                 return_type_node = child.child_by_field_name("return_type")
+                is_async = child.children[0].type == "async" if child.children else False
                 name = node_text(name_node) if name_node else "<anonymous>"
                 params = node_text(params_node) if params_node else "()"
-                signature = f"def {name}{params}"
+                prefix = "async def" if is_async else "def"
+                signature = f"{prefix} {name}{params}"
                 if return_type_node:
                     signature += f" -> {node_text(return_type_node)}"
                 symbols.append(
