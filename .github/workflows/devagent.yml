@@ -1,0 +1,52 @@
+name: DevAgent PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install DevAgent
+        run: pip install .
+
+      - name: Fetch base branch
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Compute diff against base branch
+        run: git diff "origin/${{ github.base_ref }}"...HEAD > changes.diff
+
+      # A provider hiccup (rate limit, outage, bad key) must never block the PR:
+      # this step is allowed to fail, and the next step posts a fallback comment.
+      - name: Run DevAgent review
+        id: devagent
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: devagent review --diff changes.diff --md > report.md
+
+      - name: Note failure if DevAgent errored
+        if: steps.devagent.outcome == 'failure'
+        run: |
+          echo "DevAgent review did not complete (see the Action logs for this run). No automated review is available for this PR revision." > report.md
+
+      - name: Post report as PR comment
+        if: always()
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body-path: report.md
+          edit-mode: replace
