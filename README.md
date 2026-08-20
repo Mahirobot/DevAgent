@@ -2,9 +2,6 @@
 
 A tool-using LLM agent that reviews code, generates tests, and runs static analysis.
 
-![DevAgent PR comment demo](docs/demo.gif)
-> _Demo GIF placeholder — see [Deploying a demo](#deploying-a-demo) for how to capture this from a real PR._
-
 ## What it does
 
 Give DevAgent a Python file or a Git diff and it returns three things:
